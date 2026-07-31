@@ -73,14 +73,16 @@ def main():
         raise RuntimeError("no choices in response")
 
     message = chat.choices[0].message
-    tool_call = message.tool_calls[0]
-    func_name = tool_call.function.name #string
-    func_parameters = json.loads(tool_call.function.arguments) #dict
 
-    if(func_name == "Read"):
-        with open(func_parameters.get("file_path")) as file:
-            file_content = file.read()
-        return print(file_content)
+    if message.tool_calls:
+        tool_call = message.tool_calls[0]
+        func_name = tool_call.function.name #string
+        func_parameters = json.loads(tool_call.function.arguments) #dict
+
+        if(func_name == "Read"):
+            with open(func_parameters.get("file_path")) as file:
+                file_content = file.read()
+            return print(file_content)
 
    
 
