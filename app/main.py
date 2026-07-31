@@ -78,7 +78,7 @@ def main():
     if(func_name == "Read"):
         with open(func_parameters.get("file_path")) as file:
             file_content = file.read()
-            print(file_content, end= " ")
+            print(file_content, end= "")
 
     #need to continue from here
 
