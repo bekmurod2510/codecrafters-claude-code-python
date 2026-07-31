@@ -78,7 +78,7 @@ def main():
     if(func_name == "Read"):
         with open(func_parameters.get("file_path")) as file:
             file_content = file.read()
-                
+            print(file_content)
 
     #need to continue from here
 
@@ -89,7 +89,7 @@ def main():
     #print("Logs from your program will appear here!", file=sys.stderr)
 
     # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    #print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
