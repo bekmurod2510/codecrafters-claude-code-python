@@ -124,7 +124,7 @@ def main():
                         tool_result_content = f"Error writing file: {e}"
 
                 elif func_name == "Bash":
-                    command = func_parameters("command")
+                    command = func_parameters.get("command")
                     try :
                         result = subprocess.run([command])
                         tool_result_content = result
