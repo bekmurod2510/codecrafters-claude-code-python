@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
@@ -21,7 +22,7 @@ def main():
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
-        tools = [
+        tools = [   
                 {
                     "type": "function",
                     "function": {
@@ -41,6 +42,45 @@ def main():
                 }
             ]
     )
+
+    """
+    RESPONSE BODY
+
+    {
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_abc123",
+            "type": "function",
+            "function": {
+              "name": "Read",
+              "arguments": "{\"file_path\": \"/path/to/file.txt\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ]
+}
+    """
+
+    message = chat.choices[0].message
+    tool_call = message.tool_calls[0]
+    func_name = tool_call.function.name #string
+    func_parameters = json.loads(tool_call.function.arguments) #dict
+
+    if(func_name == "Read"):
+        with open(func_parameters.get("file_path")) as file:
+            file_content = file.read()
+            print(file_content, end= " ")
+
+    #need to continue from here
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
