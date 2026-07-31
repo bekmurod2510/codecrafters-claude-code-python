@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 
 from openai import OpenAI
 
@@ -63,6 +64,23 @@ def main():
                                 }
                             }
                     }
+                },
+                {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                        "type": "object",
+                        "required": ["command"],
+                        "properties": {
+                            "command": {
+                                "type": "string",
+                                "description": "The command to execute"
+                            }
+                        }
+                    }
+                }
                 }
             ]
     while True :
@@ -105,6 +123,15 @@ def main():
                     except Exception as e:
                         tool_result_content = f"Error writing file: {e}"
 
+                elif func_name == "Bash":
+                    command = func_parameters("command")
+                    try :
+                        result = subprocess.run([command])
+                        tool_result_content = result
+                    except Exception as e:
+                        tool_result_content = e
+                    return
+                
                 all_messages.append({
                     "role": "tool",
                     "tool_call_id": tool_call.id,
