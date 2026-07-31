@@ -26,6 +26,7 @@ def main():
 
     tools = [       
                 {
+                
                     "type": "function",
                     "function": {
                         "name": "Read",
@@ -40,6 +41,27 @@ def main():
                             },
                             "required": ["file_path"]
                         }
+                    }
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                            "type": "object",
+                            "required": ["file_path", "content"],
+                                "properties": {
+                                    "file_path": {
+                                        "type": "string",
+                                        "description": "The path of the file to write to"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "description": "The content to write to the file"
+                                    }
+                                }
+                            }
                     }
                 }
             ]
@@ -72,6 +94,16 @@ def main():
                             tool_result_content = file.read()
                     except Exception as e:
                         tool_result_content = f"Error reading file: {e}"
+                elif func_name == "Write":
+                    file_path = func_parameters.get("file_path")
+                    content = func_parameters.get("content")
+
+                    try:
+                        with open(file_path, "w") as file:
+                            file.write(content)
+                        tool_result_content = f"Created the {file_path}"
+                    except Exception as e:
+                        tool_result_content = f"Error writing file: {e}"
 
                 all_messages.append({
                     "role": "tool",
