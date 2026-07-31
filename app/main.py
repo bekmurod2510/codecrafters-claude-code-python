@@ -69,6 +69,8 @@ def main():
   ]
 }
     """
+    if not chat.choices or len(chat.choices) == 0:
+        raise RuntimeError("no choices in response")
 
     message = chat.choices[0].message
     tool_call = message.tool_calls[0]
@@ -78,12 +80,9 @@ def main():
     if(func_name == "Read"):
         with open(func_parameters.get("file_path")) as file:
             file_content = file.read()
-            print(file_content)
+        print(file_content)
 
-    #need to continue from here
-
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+   
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     #print("Logs from your program will appear here!", file=sys.stderr)
