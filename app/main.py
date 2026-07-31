@@ -80,7 +80,7 @@ def main():
     if(func_name == "Read"):
         with open(func_parameters.get("file_path")) as file:
             file_content = file.read()
-        print(file_content)
+        return print(file_content)
 
    
 
