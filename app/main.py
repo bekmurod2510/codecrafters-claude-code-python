@@ -126,11 +126,21 @@ def main():
                 elif func_name == "Bash":
                     command = func_parameters.get("command")
                     try :
-                        result = subprocess.run([command])
-                        tool_result_content = result
+                        result = subprocess.run(
+                            command, 
+                            shell=True, 
+                            capture_output=True, 
+                            text=True
+                        )
+
+                        if result.returncode == 0:
+                            # Command succeeded
+                            tool_result_content = result.stdout
+                        else:
+                            tool_result_content = result.stderr
+
                     except Exception as e:
-                        tool_result_content = e
-                    return
+                        tool_result_content = f"Execution error: {str(e)}"                
                 
                 all_messages.append({
                     "role": "tool",
