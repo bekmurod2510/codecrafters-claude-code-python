@@ -19,10 +19,12 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools = [   
+    all_messages: list = [] 
+
+    user_message = {"role": "user", "content": args.p}
+    all_messages.append(user_message)
+
+    tools = [       
                 {
                     "type": "function",
                     "function": {
@@ -41,57 +43,42 @@ def main():
                     }
                 }
             ]
-    )
+    while True :
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=all_messages,
+            tools = tools
+        )
 
-    """
-    RESPONSE BODY
+        message = chat.choices[0].message
+            
+        all_messages.append(message)
+        
+        if not message.tool_calls:
+            if message.content:
+                print(message.content, end="")
+            break
 
-    {
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": null,
-        "tool_calls": [
-          {
-            "id": "call_abc123",
-            "type": "function",
-            "function": {
-              "name": "Read",
-              "arguments": "{\"file_path\": \"/path/to/file.txt\"}"
-            }
-          }
-        ]
-      },
-      "finish_reason": "tool_calls"
-    }
-  ]
-}
-    """
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+        for tool_call in message.tool_calls:
+                func_name = tool_call.function.name
+                func_parameters = json.loads(tool_call.function.arguments)
 
-    message = chat.choices[0].message
+                tool_result_content = ""
+                
+                if func_name == "Read":
+                    file_path = func_parameters.get("file_path")
+                    try:
+                        with open(file_path, "r") as file:
+                            tool_result_content = file.read()
+                    except Exception as e:
+                        tool_result_content = f"Error reading file: {e}"
 
-    if message.tool_calls:
-        tool_call = message.tool_calls[0]
-        func_name = tool_call.function.name #string
-        func_parameters = json.loads(tool_call.function.arguments) #dict
-
-        if(func_name == "Read"):
-            with open(func_parameters.get("file_path")) as file:
-                file_content = file.read()
-            return print(file_content)
-
-   
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    #print("Logs from your program will appear here!", file=sys.stderr)
-
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+                all_messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": tool_result_content
+                })
 
 
 if __name__ == "__main__":
-    main()
+    main()  
